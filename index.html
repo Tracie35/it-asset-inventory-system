@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Asset Dispatch Inventory</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header>
+  <div class="logo">📦</div>
+  <div>
+    <h1>Asset Dispatch Inventory</h1>
+    <p>Track tablets, phones, laptops and other dispatched equipment</p>
+  </div>
+</header>
+
+<main>
+
+  <!-- Summary -->
+  <div class="summary">
+    <div class="stat"><div class="stat-label">Total</div><div class="stat-value" id="s-total">0</div></div>
+    <div class="stat"><div class="stat-label">Laptops</div><div class="stat-value" id="s-laptop">0</div></div>
+    <div class="stat"><div class="stat-label">Tablets</div><div class="stat-value" id="s-tablet">0</div></div>
+    <div class="stat"><div class="stat-label">Phones</div><div class="stat-value" id="s-phone">0</div></div>
+    <div class="stat"><div class="stat-label">In use</div><div class="stat-value" id="s-out">0</div></div>
+    <div class="stat"><div class="stat-label">Returned</div><div class="stat-value" id="s-ret">0</div></div>
+    <div class="stat"><div class="stat-label">Lost</div><div class="stat-value" id="s-lost">0</div></div>
+  </div>
+
+  <!-- Form -->
+  <div class="form-card">
+    <div class="card-title">Log new dispatch</div>
+    <div class="form-grid">
+      <div class="fg">
+        <label for="f-date">Date sent out</label>
+        <input type="date" id="f-date" />
+      </div>
+      <div class="fg">
+        <label for="f-name">Person's name</label>
+        <input type="text" id="f-name" placeholder="Full name" />
+      </div>
+      <div class="fg">
+        <label for="f-asset">Asset type</label>
+        <select id="f-asset">
+          <option value="">Select type...</option>
+          <option value="Laptop">Laptop</option>
+          <option value="Tablet">Tablet</option>
+          <option value="Phone">Phone</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+      <div class="fg">
+        <label for="f-model">Asset name / model</label>
+        <input type="text" id="f-model" placeholder="e.g. Dell Latitude 5540" />
+      </div>
+      <div class="fg">
+        <label for="f-serial">Serial number / asset tag</label>
+        <input type="text" id="f-serial" placeholder="e.g. SN-20489-KE" oninput="clearAlerts()" />
+      </div>
+      <div class="fg">
+        <label for="f-status">Status</label>
+        <select id="f-status">
+          <option value="In use">In use</option>
+          <option value="Returned">Returned</option>
+          <option value="Lost">Lost</option>
+        </select>
+      </div>
+      <div class="fg full">
+        <label for="f-location">Location sent to</label>
+        <input type="text" id="f-location" placeholder="e.g. Mombasa office, Karen branch..." />
+      </div>
+    </div>
+
+    <div class="alert alert-error" id="alert-empty">Please fill in all required fields (date, name, asset type, model, location).</div>
+    <div class="alert alert-error" id="alert-serial">⛔ This serial number already exists in the log — the asset has already been dispatched. Check the highlighted record below or update its status instead.</div>
+    <div class="alert alert-warn"  id="alert-person">⚠️ <span id="warn-msg"></span> — this may be a duplicate. Are you sure you want to save?</div>
+
+    <div class="btn-row">
+      <button class="btn" onclick="clearForm()">Clear</button>
+      <button class="btn btn-warn" id="btn-force" style="display:none" onclick="saveEntry(true)">Save anyway</button>
+      <button class="btn btn-primary" onclick="saveEntry(false)">Save dispatch</button>
+    </div>
+  </div>
+
+  <!-- Table toolbar -->
+  <div class="toolbar">
+    <span class="section-title">Dispatch log</span>
+    <div class="filters">
+      <input type="text" id="search" placeholder="Search name, location, serial..." oninput="render()" />
+      <select id="f-type" onchange="render()">
+        <option value="">All types</option>
+        <option value="Laptop">Laptops</option>
+        <option value="Tablet">Tablets</option>
+        <option value="Phone">Phones</option>
+        <option value="Other">Other</option>
+      </select>
+      <select id="f-sf" onchange="render()">
+        <option value="">All statuses</option>
+        <option value="In use">In use</option>
+        <option value="Returned">Returned</option>
+        <option value="Lost">Lost</option>
+      </select>
+      <button class="btn btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Person</th>
+          <th>Asset type</th>
+          <th>Model / name</th>
+          <th>Serial / tag</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbl-body"></tbody>
+    </table>
+    <div id="empty" class="empty-state" style="display:none">
+      <div class="icon">📭</div>
+      No dispatches logged yet. Add one above.
+    </div>
+  </div>
+
+  <footer>Data is saved locally on this machine. Last updated: <span id="last-updated">—</span></footer>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
